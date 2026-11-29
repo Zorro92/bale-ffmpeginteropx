@@ -442,6 +442,9 @@ while disabled; resync at the next key frame`, `<decoder>: resync (units lost)`)
 fails on damaged data (`GpuVideoDecoder::IsStreamDataError`; rav1g: CORRUPT_FRAME) resyncs the same
 way instead of failing the stream (`stream data error (hr=.., N in a row) decoder: ..; resync`); the
 stream fails only on the fourth in a row with no frame out in between.
+Console (bale.90, Bale 423621b, rav1g 0.9.0-alpha.2, 2026-11-29, as Bale reported): the 600 s resume
+plays on rav1g; units 0-19 after the seek are contiguous, no resync line, no fallback; 567 ms from
+the seek to the first samples (media type set at 396 ms).
 
 **Fallback at open.** `BaleRav1gDecoder::TryOpen` checks: `rav1g.dll` loads
 (`LoadPackagedLibrary`, no import library), every export it uses is there,
