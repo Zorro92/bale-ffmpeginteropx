@@ -420,7 +420,9 @@ units after a creation or flush log `Bale rav1g: unit N since create/flush size=
 sequence=Q config=C` (rav1g_peek_stream_info of the unit: key frame, own sequence header, and
 whether the container's config OBUs go in front). Since bale.88 the first 20 units also log
 `Bale rav1g: unit N size=B crc32=xxxxxxxx`: the zlib CRC-32 (lowercase hex) of exactly the bytes
-passed to `rav1g_decoder_decode`, config OBUs included, to compare with the file's. rav1g's own log lines (`FLUSH`, `SKIPPED`,
+passed to `rav1g_decoder_decode`, config OBUs included, to compare with the file's. `bale_rav1g_round_size=1` (bale.89, A/B, default 0) creates the decoder with
+`Rav1gSettings` width and height rounded up to 128 (1920x1080 → 1920x1152), as rav1g's test player
+does, and logs `Bale rav1g: decoder size rounded WxH -> WxH`. rav1g's own log lines (`FLUSH`, `SKIPPED`,
 `PIPELINE`, `MEMORY`, errors) come through `rav1g_set_log_callback` as `Bale rav1g log: <line>`
 (warning level for errors; printable ASCII, 240 characters at most). The `active` line names the
 device's prepare bits (`prepare=0x..`), since the device creation and prewarm lines can come

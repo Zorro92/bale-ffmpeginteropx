@@ -540,6 +540,15 @@ public:
         api.settingsDefault(&settings);
         settings.width = info.width;
         settings.height = info.height;
+        if (roundSize)
+        {
+            // bale_rav1g_round_size=1 (A/B): the largest frame size rounded up to 128, as rav1g's test
+            // player creates its decoders (1920x1080 -> 1920x1152).
+            settings.width = (info.width + 127) / 128 * 128;
+            settings.height = (info.height + 127) / 128 * 128;
+            av_log(nullptr, AV_LOG_INFO, "Bale rav1g: decoder size rounded %ux%u -> %ux%u\n", info.width, info.height,
+                settings.width, settings.height);
+        }
         settings.bit_depth = info.bit_depth == 8 ? 8 : 10;
         // The key frame unit's stream: the creation compiles (and waits for) only what this stream
         // needs and the device did not prepare.
@@ -969,6 +978,8 @@ public:
     uint32_t parseFrames = 0;
     // bale_rav1g_flush: 1 (default) calls rav1g_decoder_flush on a seek after the drain; 0 drains only.
     bool flushOnSeek = true;
+    // bale_rav1g_round_size: 1 creates the decoder for the frame size rounded up to 128 (A/B).
+    bool roundSize = false;
 
 private:
     // bale_rav1g_perf: this decoder holds a use of the process-wide perf callback.
