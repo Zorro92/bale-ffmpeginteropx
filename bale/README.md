@@ -418,7 +418,9 @@ Diagnostics (bale.87): `Bale rav1g: flushed (status=N ms=X)` after each flush; `
 (A/B, default 1) skips the flush and drains only, as up to bale.85 (`flush skipped`). The first three
 units after a creation or flush log `Bale rav1g: unit N since create/flush size=B peek=S key=K
 sequence=Q config=C` (rav1g_peek_stream_info of the unit: key frame, own sequence header, and
-whether the container's config OBUs go in front). rav1g's own log lines (`FLUSH`, `SKIPPED`,
+whether the container's config OBUs go in front). Since bale.88 the first 20 units also log
+`Bale rav1g: unit N size=B crc32=xxxxxxxx`: the zlib CRC-32 (lowercase hex) of exactly the bytes
+passed to `rav1g_decoder_decode`, config OBUs included, to compare with the file's. rav1g's own log lines (`FLUSH`, `SKIPPED`,
 `PIPELINE`, `MEMORY`, errors) come through `rav1g_set_log_callback` as `Bale rav1g log: <line>`
 (warning level for errors; printable ASCII, 240 characters at most). The `active` line names the
 device's prepare bits (`prepare=0x..`), since the device creation and prewarm lines can come

@@ -12,6 +12,7 @@
 
 extern "C"
 {
+#include <libavutil/crc.h>
 #include <libavutil/pixdesc.h>
 }
 
@@ -654,19 +655,21 @@ public:
             auto peek = data && size ? api.peekStreamInfo(data, size, &unitInfo) : RAV1G_STATUS_INVALID_PARAM;
             av_log(nullptr, AV_LOG_INFO, "Bale rav1g: unit %u since create/flush size=%zu peek=%d key=%d sequence=%d config=%d\n",
                 unitsSinceFlush, size, static_cast<int>(peek), unitInfo.is_key_frame ? 1 : 0, unitInfo.bit_depth ? 1 : 0, sendConfig ? 1 : 0);
+        }
+        // The first unit of a decoder created from the container's sequence header carries it.
+        std::vector<uint8_t> withConfig;
+        if (sendConfig) withConfig = WithConfig(data, size);
+        const uint8_t* feed = sendConfig ? withConfig.data() : data;
+        size_t feedSize = sendConfig ? withConfig.size() : size;
+        if (unitsSinceFlush < 20)
+        {
+            // Diagnostics: the zlib CRC-32 of exactly the bytes rav1g gets, to compare with the file's.
+            uint32_t crc = feed && feedSize
+                ? av_crc(av_crc_get_table(AV_CRC_32_IEEE_LE), UINT32_MAX, feed, feedSize) ^ UINT32_MAX : 0;
+            av_log(nullptr, AV_LOG_INFO, "Bale rav1g: unit %u size=%zu crc32=%08x\n", unitsSinceFlush, feedSize, crc);
             unitsSinceFlush++;
         }
-        Rav1gStatus status;
-        if (sendConfig)
-        {
-            // The first unit of a decoder created from the container's sequence header carries it.
-            auto unit = WithConfig(data, size);
-            status = api.decoderDecode(decoder, unit.data(), unit.size(), userData);
-        }
-        else
-        {
-            status = api.decoderDecode(decoder, data, size, userData);
-        }
+        auto status = api.decoderDecode(decoder, feed, feedSize, userData);
         if (status == RAV1G_STATUS_NEEDS_RECONFIGURE) return ReconfigureRequired;
         sendConfig = false;
         KeepError(status);
@@ -977,7 +980,7 @@ private:
     // The container's sequence header (zero without one) and the stream's depth, from TryOpen.
     Rav1gStreamInfo openInfo{};
     int openDepth = 0;
-    // Decode diagnostics: units fed since the creation or the last flush (logged up to 3).
+    // Decode diagnostics: units fed since the creation or the last flush (logged up to 20).
     uint32_t unitsSinceFlush = 0;
     uint64_t deviceBytes = 0;
     // Bytes reported to the memory ledger for this decoder, 0 when none.
