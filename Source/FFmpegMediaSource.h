@@ -370,8 +370,6 @@ namespace winrt::FFmpegInteropX::implementation
         int baleRav1gParse = 0;
         // Bale: 1 (default) = rav1g_decoder_flush on a seek after the drain; 0 = the drain only (A/B).
         int baleRav1gFlush = 1;
-        // Bale: 1 = create rav1g decoders for the frame size rounded up to 128 (A/B); 0 = exact size.
-        int baleRav1gRoundSize = 0;
         // Bale: 1 = rav1g's per-frame timing on the delivery line (diagnostic; process-wide callback).
         int baleRav1gPerf = 0;
         // Bale: 1 = rav1g writes the tone-mapped, display-size image itself (its display pass) where the

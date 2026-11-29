@@ -1334,7 +1334,6 @@ namespace winrt::FFmpegInteropX::implementation
         {
             rav1gDecoder->parseFrames = static_cast<uint32_t>(baleRav1gParse);
             rav1gDecoder->flushOnSeek = baleRav1gFlush != 0;
-            rav1gDecoder->roundSize = baleRav1gRoundSize > 0;
             if (baleRav1gPerf > 0) rav1gDecoder->EnablePerfStatistics(baleRav1gPerf >= 2);
         }
         // Owned by the provider below; kept for the device creation once the display pass is decided.
@@ -2799,7 +2798,8 @@ namespace winrt::FFmpegInteropX::implementation
         else if (key == "bale_compressed_color_info") { target = &baleCompressedColorInfo; minimum = 0; maximum = 1; }
         else if (key == "bale_rav1g_parse") { target = &baleRav1gParse; minimum = 0; maximum = 8; }
         else if (key == "bale_rav1g_flush") { target = &baleRav1gFlush; minimum = 0; maximum = 1; }
-        else if (key == "bale_rav1g_round_size") { target = &baleRav1gRoundSize; minimum = 0; maximum = 1; }
+        // Retired A/B (bale.89): the rav1g decoder size rounded up to 128; accepted and ignored.
+        else if (key == "bale_rav1g_round_size") { target = &retired; minimum = 0; maximum = 1; }
         else if (key == "bale_rav1g_display") { target = &baleRav1gDisplay; minimum = 0; maximum = 1; }
         else if (key == "bale_rav1g_display_fixed_peak") { target = &baleRav1gDisplayFixedPeak; minimum = 0; maximum = 1; }
         else if (key == "bale_rav1g_display_bilinear_chroma") { target = &baleRav1gDisplayBilinearChroma; minimum = 0; maximum = 1; }
