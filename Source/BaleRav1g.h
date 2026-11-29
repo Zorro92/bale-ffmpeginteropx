@@ -711,6 +711,11 @@ public:
         return status == RAV1G_STATUS_OK ? S_OK : StatusError(status);
     }
 
+    bool IsStreamDataError(HRESULT hr) const override
+    {
+        return hr == StatusError(RAV1G_STATUS_CORRUPT_FRAME);
+    }
+
     std::string LastError() const override
     {
         std::lock_guard lock(errorMutex);

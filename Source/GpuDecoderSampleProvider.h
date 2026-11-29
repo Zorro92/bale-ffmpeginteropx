@@ -235,6 +235,18 @@ public:
         SetFeedEnabled(false);
     }
 
+    // Reader thread. A packet that comes while the stream is disabled (e.g. after a sample request
+    // that a cancel ended) is dropped; the decoder then resyncs before its next unit, since the units
+    // behind the gap may name references the dropped ones refreshed.
+    void QueuePacket(AVPacket* packet) override
+    {
+        if (!m_isEnabled && !resyncNeeded.exchange(true))
+        {
+            av_log(nullptr, AV_LOG_INFO, "%s: packets dropped while disabled; resync at the next key frame\n", logName);
+        }
+        MediaSampleProvider::QueuePacket(packet);
+    }
+
     // The renderer's device (Media Foundation's D3D11 device). Before the first sample.
     HRESULT SetRendererDevice(winrt::com_ptr<ID3D11Device> newDevice, winrt::com_ptr<ID3D11DeviceContext> newContext)
     {
@@ -554,6 +566,7 @@ public:
             readyFrames.push_back(std::move(frame));
             if (unitsInDecoder > 0) unitsInDecoder--;
         }
+        dataErrorResyncs = 0;
         catch (...)
         {
             pool->Release(static_cast<GpuDecoderImagePool::Image*>(image), 0);
@@ -1124,6 +1137,13 @@ private:
     // Feeder thread.
     HRESULT FeedPacket(AVPacket* packet, int64_t pts, int64_t duration)
     {
+        if (resyncNeeded.exchange(false))
+        {
+            // Units were lost since the last one fed (dropped while disabled, or a decode a cancel
+            // ended): drain and flush, so nothing behind the gap decodes against a reference the
+            // lost units should have refreshed, and start again at a key frame.
+            ResyncDecoder("units lost");
+        }
         if (awaitKeyFrame && !(packet->flags & AV_PKT_FLAG_KEY))
         {
             // Frames before the first key frame (after open, a seek or a cancel) have no references.
@@ -1186,10 +1206,36 @@ private:
         }
         if (FAILED(hr) && (pool->CancelHits() != cancelHits || pool->CancelRequested()))
         {
+            // This unit is lost: resync before the next one.
             awaitKeyFrame = true;
+            resyncNeeded = true;
             return E_ABORT;
         }
+        if (FAILED(hr) && gpuDecoder->IsStreamDataError(hr) && dataErrorResyncs < MaxDataErrorResyncs)
+        {
+            // Damaged data: start again at the next key frame, as FFmpeg's decoders effectively do. The
+            // stream fails only when it keeps failing with no frame out in between.
+            dataErrorResyncs++;
+            auto detail = gpuDecoder->LastError();
+            av_log(nullptr, AV_LOG_WARNING, "%s: stream data error (hr=0x%08X, %u in a row)%s%s; resync at the next key frame\n",
+                logName, static_cast<unsigned>(hr), dataErrorResyncs.load(), detail.empty() ? "" : " decoder: ", detail.c_str());
+            ResyncDecoder("stream data error");
+            return S_OK;
+        }
         return hr;
+    }
+
+    // Feeder thread, between two decoder calls: drops what the decoder holds (DrainDecoder) and waits
+    // for a key frame.
+    void ResyncDecoder(const char* reason)
+    {
+        {
+            std::lock_guard lock(framesMutex);
+            generation++;
+        }
+        DrainDecoder();
+        awaitKeyFrame = true;
+        av_log(nullptr, AV_LOG_INFO, "%s: resync (%s)\n", logName, reason);
     }
 
     // framesMutex held.
@@ -1559,6 +1605,12 @@ private:
     // Feeder state (also changed by Flush/ResumeAfterCancel while the feeder is paused).
     uint32_t packetsWithoutSequence = 0;
     bool awaitKeyFrame = true;
+    // Set when units were lost (dropped while disabled, a decode a cancel ended); the feeder resyncs
+    // the decoder before its next unit. Reader, sample and feeder threads.
+    std::atomic<bool> resyncNeeded{ false };
+    // Stream data errors resynced since the last frame out; one more fails the stream.
+    static constexpr uint32_t MaxDataErrorResyncs = 3;
+    std::atomic<uint32_t> dataErrorResyncs{ 0 };
     bool inputEnded = false;
     int feederPriority = THREAD_PRIORITY_NORMAL;
     std::thread feeder;

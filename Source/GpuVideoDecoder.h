@@ -113,6 +113,13 @@ public:
     // The decoder's own description of its last failed Decode or Drain (a fixed diagnostic text of the
     // library, no stream data), empty when that call succeeded or the decoder has none. Any thread.
     virtual std::string LastError() const { return {}; }
+    // Whether a failed Decode is damage in the stream (the provider then resyncs at the next key
+    // frame) rather than a failure of the decoder. Default: none is.
+    virtual bool IsStreamDataError(HRESULT hr) const
+    {
+        UNREFERENCED_PARAMETER(hr);
+        return false;
+    }
 
     // Asks the decoder to write the processed output itself (before Create). True when it will try; it
     // may still decline at Create, and then its frames carry displayOutput = false (the provider runs

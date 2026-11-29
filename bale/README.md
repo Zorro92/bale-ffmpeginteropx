@@ -428,6 +428,20 @@ does, and logs `Bale rav1g: decoder size rounded WxH -> WxH`. rav1g's own log li
 device's prepare bits (`prepare=0x..`), since the device creation and prewarm lines can come
 before an app attaches its log capture.
 
+**Lost units and damaged data (bale.90).** A sample request that a cancel ends (a Starting or stop
+request while the feeder waits for an image) disables the stream until the next Starting request,
+and the reader drops the video packets it reads meanwhile. Up to bale.89 the decoder then went on
+with the packets behind the gap unless the image pool had counted a cancel hit: in the 600 s AV1
+resume (bale.86–89, rav1g 0.9) nine units after the seek's key frame never reached rav1g, the next
+frames decoded against reference slots those units should have refreshed, and the parse failed a
+few frames later (`symbol_overread`, CORRUPT_FRAME; rav1g found it from bale.88's CRC lines). Now
+any lost unit (a packet dropped while disabled, a decode a cancel ended) makes the feeder resync
+before its next unit: drain, `rav1g_decoder_flush`, wait for a key frame (`<decoder>: packets dropped
+while disabled; resync at the next key frame`, `<decoder>: resync (units lost)`). And a decode that
+fails on damaged data (`GpuVideoDecoder::IsStreamDataError`; rav1g: CORRUPT_FRAME) resyncs the same
+way instead of failing the stream (`stream data error (hr=.., N in a row) decoder: ..; resync`); the
+stream fails only on the fourth in a row with no frame out in between.
+
 **Fallback at open.** `BaleRav1gDecoder::TryOpen` checks: `rav1g.dll` loads
 (`LoadPackagedLibrary`, no import library), every export it uses is there,
 `rav1g_abi_version()` equals the header's `RAV1G_ABI_VERSION`, the profile is Main (4:2:0 or
