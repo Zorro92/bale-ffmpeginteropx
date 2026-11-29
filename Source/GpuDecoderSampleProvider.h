@@ -565,8 +565,8 @@ public:
             std::lock_guard lock(framesMutex);
             readyFrames.push_back(std::move(frame));
             if (unitsInDecoder > 0) unitsInDecoder--;
+            dataErrorResyncs = 0;
         }
-        dataErrorResyncs = 0;
         catch (...)
         {
             pool->Release(static_cast<GpuDecoderImagePool::Image*>(image), 0);
