@@ -16,7 +16,7 @@ foreach ($package in $packages) {
     New-Item -ItemType Directory $staging | Out-Null
     try {
         $download = Join-Path $staging $asset
-        Invoke-WebRequest -Uri "https://github.com/Zorro92/bale-for-silo/releases/download/$($pin.release_tag)/$asset" -OutFile $download
+        Invoke-WebRequest -Uri "https://github.com/getbale/bale-for-silo/releases/download/$($pin.release_tag)/$asset" -OutFile $download
         $actual = (Get-FileHash $download -Algorithm SHA256).Hash.ToLowerInvariant()
         if ($actual -ne $pin.sha256) { throw "$($package.Id) SHA256 mismatch: expected $($pin.sha256), got $actual" }
         New-Item -ItemType Directory -Force $feed | Out-Null

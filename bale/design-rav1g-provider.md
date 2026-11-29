@@ -1,7 +1,7 @@
 # Design: rav1g AV1 provider (draft for review)
 
 Status: approved by the owner, 2026-11-18 (pool N = 8 to start; HDR on an HDR display passes
-rav1g's P010 through). Reviewed by Bale and rav1g. Goal: real-world testing of [rav1g](https://github.com/Zorro92/rav1g) (GPU AV1 decoding in
+rav1g's P010 through). Reviewed by Bale and rav1g. Goal: real-world testing of [rav1g](https://github.com/getbale/rav1g) (GPU AV1 decoding in
 D3D12 compute) inside Bale, **behind a debug switch**. Production keeps dav1d zero-copy until rav1g
 has proven itself; then dav1d becomes a software fallback limited to 1080p.
 

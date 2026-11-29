@@ -386,7 +386,7 @@ when set, keeps upstream behaviour. Each such seek logs
 ## GPU AV1 decoder option (rav1g)
 
 `MediaSourceConfig.FFmpegOptions["bale_av1_decoder"]` accepts decimal strings: `"0"` =
-today's paths (default), `"1"` = decode AV1 with [rav1g](https://github.com/Zorro92/rav1g)
+today's paths (default), `"1"` = decode AV1 with [rav1g](https://github.com/getbale/rav1g)
 (AV1 in D3D12 compute shaders) on `GpuDecoderSampleProvider`. The wrapper consumes the key;
 it is never passed to FFmpeg. Design and review: [design-rav1g-provider.md](design-rav1g-provider.md).
 Frame grabbers never use it. With `"1"`, `bale_zero_copy`, `bale_d3d11_upload` and
@@ -955,12 +955,12 @@ Measured through Bale's debug server; full notes are in Bale's `docs/player-plan
 Choose a fresh version (the first fork build is `2.1.0-bale.23`):
 
 ```sh
-gh workflow run bale-wrapper.yml -R Zorro92/bale-ffmpeginteropx -f version=2.1.0-bale.N -f publish=true
+gh workflow run bale-wrapper.yml -R getbale/bale-ffmpeginteropx -f version=2.1.0-bale.N -f publish=true
 ```
 
 Use `-f publish=false` (the default) for a full dry run: it builds and uploads the
 same artifacts without creating a tag or release. `publish=true` refuses a tag
-already present in either this fork or `Zorro92/bale-for-silo`, where older wrapper
+already present in either this fork or `getbale/bale-for-silo`, where older wrapper
 releases live. Releases are immutable: never replace an asset or reuse a version.
 Only the publish job has repository write permission. Publishing here does not
 update Bale's consumer version or SHA256 pin.
@@ -986,7 +986,7 @@ push. Review the merge and keep the public WinRT API compatible with the retaine
 it does not approve upstream changes on your behalf.
 
 Native FFmpeg is still built and released in
-[`Zorro92/bale-for-silo`](https://github.com/Zorro92/bale-for-silo).
+[`getbale/bale-for-silo`](https://github.com/getbale/bale-for-silo).
 [`ffmpeg-native.json`](ffmpeg-native.json) retains its native build provenance,
 including its independent `upstream_commit`. The wrapper downloads that exact
 release package and verifies its SHA256 and embedded dav1d version; it never

@@ -1,7 +1,7 @@
 # bale-ffmpeginteropx — guide for coding agents
 
 This is Bale's fork of [FFmpegInteropX](https://github.com/ffmpeginteropx/FFmpegInteropX).
-[Bale](https://github.com/Zorro92/bale-for-silo) is an Xbox client for Silo; it consumes this
+[Bale](https://github.com/getbale/bale-for-silo) is an Xbox client for Silo; it consumes this
 fork as the package `FFmpegInteropX.UWP.Lib 2.1.0-bale.N`. Read the fork section of
 [README.md](README.md), [bale/README.md](bale/README.md) (CI, releases, source guard, upstream
 merges) and, for how Bale uses the decoder, Bale's `AGENTS.md` ("Playback decoder policy").
@@ -66,7 +66,7 @@ count every full-frame copy. Delegate briefs repeat this rule.
 
 - Development is on Linux; the wrapper builds only on Windows in GitHub Actions. Pushes to `main`
   run the fast checks; run them first locally with `pwsh` (`bale/scripts/test-*.ps1`).
-- A full build is a dry run: `gh workflow run bale-wrapper.yml -R Zorro92/bale-ffmpeginteropx
+- A full build is a dry run: `gh workflow run bale-wrapper.yml -R getbale/bale-ffmpeginteropx
   -f version=2.1.0-bale.N -f publish=false`. Only publish (`publish=true`) when asked; releases
   are immutable and Bale pins them by SHA256.
 - Behaviour is verified on the console through Bale's debug server (Bale's

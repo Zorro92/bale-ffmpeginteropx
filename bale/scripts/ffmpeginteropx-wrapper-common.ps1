@@ -52,7 +52,7 @@ function Invoke-WrapperGit {
 function Assert-WrapperReleaseAvailable {
     param([string]$Repository, [string]$Tag)
     # Older immutable wrapper releases live in Bale; never reuse one of those versions here.
-    foreach ($repo in (@($Repository, 'Zorro92/bale-for-silo') | Select-Object -Unique)) {
+    foreach ($repo in (@($Repository, 'getbale/bale-for-silo') | Select-Object -Unique)) {
         & git ls-remote --exit-code --tags "https://github.com/$repo.git" "refs/tags/$Tag" | Out-Null
         if ($LASTEXITCODE -eq 0) { throw "Wrapper release tag already exists in $repo; do not replace a hash-pinned package" }
         if ($LASTEXITCODE -ne 2) { throw "Could not establish whether the wrapper release tag exists in $repo" }

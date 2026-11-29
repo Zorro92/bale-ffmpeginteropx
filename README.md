@@ -1,7 +1,7 @@
 # bale-ffmpeginteropx
 
 **This is Bale's fork of [FFmpegInteropX](https://github.com/ffmpeginteropx/FFmpegInteropX), built
-for [Bale](https://github.com/Zorro92/bale-for-silo), an Xbox client for Silo.** It is not a
+for [Bale](https://github.com/getbale/bale-for-silo), an Xbox client for Silo.** It is not a
 general-purpose replacement for FFmpegInteropX and is not affiliated with the FFmpegInteropX project.
 Use the [upstream packages](https://www.nuget.org/packages/FFmpegInteropX.UWP.Lib/) unless you are
 building Bale.
