@@ -230,6 +230,14 @@ public:
 
     void DisableStream() override
     {
+        if (cancelledRequest)
+        {
+            // A sample request a cancel ended (MediaSampleProvider::GetNextSample disables the stream
+            // after it): the stream stays enabled, so its packets keep coming and the decode goes on
+            // without a gap after the Starting request (ResumeAfterCancel). Only the feeder stops.
+            SetFeedEnabled(false);
+            return;
+        }
         // A disabled stream gets no packets: the feeder must not wait for one.
         MediaSampleProvider::DisableStream();
         SetFeedEnabled(false);
@@ -321,7 +329,7 @@ public:
         {
             // The cancelled request ended the stream (no sample); a Starting request resumes it.
             cancelledRequest = false;
-            if (!IsEnabled()) EnableStream();
+            EnableStream();
             return true;
         }
         return false;

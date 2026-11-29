@@ -434,7 +434,9 @@ with the packets behind the gap unless the image pool had counted a cancel hit: 
 resume (bale.86–89, rav1g 0.9) nine units after the seek's key frame never reached rav1g, the next
 frames decoded against reference slots those units should have refreshed, and the parse failed a
 few frames later (`symbol_overread`, CORRUPT_FRAME; rav1g found it from bale.88's CRC lines). Now
-any lost unit (a packet dropped while disabled, a decode a cancel ended) makes the feeder resync
+a request a cancel ends no longer disables the stream (only the feeder stops until the Starting
+request), so its packets keep coming and the decode goes on after the seek without a gap; and
+any unit still lost (a packet dropped while disabled, a decode a cancel ended) makes the feeder resync
 before its next unit: drain, `rav1g_decoder_flush`, wait for a key frame (`<decoder>: packets dropped
 while disabled; resync at the next key frame`, `<decoder>: resync (units lost)`). And a decode that
 fails on damaged data (`GpuVideoDecoder::IsStreamDataError`; rav1g: CORRUPT_FRAME) resyncs the same
