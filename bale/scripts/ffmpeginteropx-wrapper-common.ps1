@@ -150,6 +150,8 @@ function New-WrapperPackage {
         [string]$NativeOutputPath,
         [ValidatePattern('^2\.1\.0-bale\.(0|[1-9]\d*)$')][string]$Version,
         [string]$SourcesPath,
+        # The fork's NOTICE, shipped at the package root as NOTICE (licence notices for the app).
+        [string]$NoticePath,
         [string]$OutputPath
     )
     $actual = (Get-FileHash $OriginalPackagePath -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -157,6 +159,7 @@ function New-WrapperPackage {
     foreach ($name in @('FFmpegInteropX.dll', 'FFmpegInteropX.pdb', 'FFmpegInteropX.winmd')) {
         if (-not (Test-Path (Join-Path $NativeOutputPath $name) -PathType Leaf)) { throw "Missing wrapper output: $name" }
     }
+    if (-not $NoticePath -or -not (Test-Path $NoticePath -PathType Leaf)) { throw 'Missing NOTICE' }
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $staging = Join-Path ([System.IO.Path]::GetTempPath()) "bale-wrapper-repack-$([guid]::NewGuid())"
     New-Item -ItemType Directory $staging | Out-Null
@@ -192,6 +195,13 @@ function New-WrapperPackage {
                 [void]$contentTypes.DocumentElement.AppendChild($node)
             }
         }
+        # NOTICE has no extension: an Override declares its part.
+        if (-not ($contentTypes.Types.Override | Where-Object { $_.PartName -eq '/NOTICE' })) {
+            $node = $contentTypes.CreateElement('Override', $contentTypes.DocumentElement.NamespaceURI)
+            $node.SetAttribute('PartName', '/NOTICE')
+            $node.SetAttribute('ContentType', 'application/octet')
+            [void]$contentTypes.DocumentElement.AppendChild($node)
+        }
         $contentTypes.Save($contentPath)
         $replacements = @{
             'FFmpegInteropX.UWP.Lib.nuspec' = $specPath
@@ -199,6 +209,7 @@ function New-WrapperPackage {
             'runtimes/win-x64/native/FFmpegInteropX.dll' = Join-Path $NativeOutputPath 'FFmpegInteropX.dll'
             'runtimes/win-x64/native/FFmpegInteropX.pdb' = Join-Path $NativeOutputPath 'FFmpegInteropX.pdb'
             'SOURCES.txt' = $SourcesPath
+            'NOTICE' = $NoticePath
         }
         foreach ($entry in $original.Entries) {
             if ($entry.FullName -like 'package/services/metadata/core-properties/*.psmdcp') {

@@ -96,6 +96,8 @@ try {
     'built x64 PDB' | Set-Content (Join-Path $native 'FFmpegInteropX.pdb')
     $sources = Join-Path $fixture 'SOURCES.txt'
     'fixture provenance' | Set-Content $sources
+    $notice = Join-Path $fixture 'NOTICE'
+    'fixture notice' | Set-Content $notice
     $package = Join-Path $fixture 'original.nupkg'
     $files = @{
         'FFmpegInteropX.UWP.Lib.nuspec' = '<package><metadata><id>FFmpegInteropX.UWP.Lib</id><version>2.1.0</version></metadata></package>'
@@ -126,6 +128,7 @@ try {
         NativeOutputPath = $native
         Version = '2.1.0-bale.0'
         SourcesPath = $sources
+        NoticePath = $notice
         OutputPath = Join-Path $fixture 'output'
     }
     $hash = New-WrapperPackage @arguments
@@ -135,11 +138,12 @@ try {
     try {
         if ($result.GetEntry('.signature.p7s')) { throw 'Repack retained the invalid NuGet signature' }
         foreach ($name in @('lib/uap10/FFmpegInteropX.winmd', 'runtimes/win-x64/native/FFmpegInteropX.dll',
-            'runtimes/win-x64/native/FFmpegInteropX.pdb', 'SOURCES.txt')) {
+            'runtimes/win-x64/native/FFmpegInteropX.pdb', 'SOURCES.txt', 'NOTICE')) {
             $extracted = Join-Path $fixture 'extracted'
             Export-WrapperZipEntry $result $name $extracted
             $expected = switch ($name) {
                 'SOURCES.txt' { $sources }
+                'NOTICE' { $notice }
                 'lib/uap10/FFmpegInteropX.winmd' { $winmd }
                 default { Join-Path $native ([System.IO.Path]::GetFileName($name)) }
             }
@@ -160,7 +164,8 @@ try {
         }
         Export-WrapperZipEntry $result '[Content_Types].xml' $extracted
         [xml]$content = Get-Content $extracted -Raw
-        if ('pdb' -notin $content.Types.Default.Extension -or 'txt' -notin $content.Types.Default.Extension) {
+        if ('pdb' -notin $content.Types.Default.Extension -or 'txt' -notin $content.Types.Default.Extension -or
+            '/NOTICE' -notin @($content.Types.Override | ForEach-Object { $_.PartName })) {
             throw 'Repack content types omit new files'
         }
     }

@@ -100,7 +100,7 @@ try {
         'Only the native x64 wrapper is built; no FFmpeg or managed-projection rebuild.',
         'Original winmd, managed projection/XML, targets, docs and x86/ARM64 binaries are retained byte-for-byte.',
         'Repack changes: x64 DLL replaced; x64 PDB added (absent in the original); package version/core-properties updated;',
-        'SOURCES.txt and content-type declarations added; invalidated NuGet repository signature removed.',
+        'SOURCES.txt, the fork NOTICE and content-type declarations added; invalidated NuGet repository signature removed.',
         'Built/original winmd public type-name sets must match; this is not a complete ABI/member comparison.',
         'Source guard: upstream base must be an ancestor of HEAD; changes only in Source/**/*.cpp and Source/**/*.h or fork-owned bale/**, .github/workflows/bale-*.yml, AGENTS.md, NOTICE and README.md; clean checkout required.',
         'This is a pinned build recipe, not a claim of bit-identical output across runner/compiler revisions.'
@@ -108,7 +108,8 @@ try {
     $sourcesPath = Join-Path $output 'SOURCES.txt'
     $sources | Set-Content $sourcesPath -Encoding utf8
     $hash = New-WrapperPackage -OriginalPackagePath $original -OriginalSha256 $pin.original_package_sha256 `
-        -NativeOutputPath $nativeOutput -Version $Version -SourcesPath $sourcesPath -OutputPath $output
+        -NativeOutputPath $nativeOutput -Version $Version -SourcesPath $sourcesPath `
+        -NoticePath (Join-Path $SourcePath 'NOTICE') -OutputPath $output
     # Keep corresponding fork source, without packages, credentials or build outputs.
     $sourceArchive = Join-Path $output 'ffmpeginteropx-wrapper-sources.tar.gz'
     & tar.exe -czf $sourceArchive --exclude=.git --exclude=./packages --exclude=./Output --exclude=./Intermediate `

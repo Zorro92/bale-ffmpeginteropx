@@ -8,7 +8,8 @@ and repack the native UWP x64 wrapper on Windows.
 
 The build verifies and repacks the original nuget.org 2.1.0 package. It retains the
 winmd, managed projection, XML, targets and x86/ARM64 payloads byte-for-byte. Only
-the x64 DLL is replaced, with its PDB and `SOURCES.txt` added, package version and
+the x64 DLL is replaced, with its PDB, `SOURCES.txt` and the fork's `NOTICE` (package root, since
+bale.91; Bale ships it with its licences) added, package version and
 content types updated, and the invalidated signature removed. The built and
 original winmd public type-name sets must match; this is not a full ABI/member
 comparison. Artifacts include the package and SHA256, provenance, comparison
