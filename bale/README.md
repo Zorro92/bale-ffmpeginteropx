@@ -412,7 +412,7 @@ bale.86 and later need a rav1g.dll of interface version 4 (v0.9.0-alpha.1 on), b
 (v0.7.x) and wrappers up to bale.73 version 1: a
 mismatch logs `Bale rav1g: interface version N, expected M` and the stream falls back to dav1d. Pin
 wrapper and DLL together.
-`Source/av1_perf.h` is rav1g's `libav1/dx/av1_perf.h` at tag v0.9.0-alpha.1 (`b49f151`; the record unchanged since v0.8.0-alpha.1, which later tags only add or remove test switch declarations to; 640 bytes, with the GPU stage `AV1_PERF_GPU_DISPLAY` and `user_data` at 632, unchanged since v0.7.0-alpha.1; 632 bytes in v0.6.0-alpha.3), copied verbatim
+`Source/av1_perf.h` is rav1g's `libav1/dx/av1_perf.h` at tag v0.9.0-alpha.3 (`6ab37b0`; the record unchanged since v0.8.0-alpha.1, which later tags only add or remove declarations to, alpha.3 `av1_heap_bytes()`; 640 bytes, with the GPU stage `AV1_PERF_GPU_DISPLAY` and `user_data` at 632, unchanged since v0.7.0-alpha.1; 632 bytes in v0.6.0-alpha.3), copied verbatim
 (only for `bale_rav1g_perf`). No new
 native FFmpeg build is needed; Bale ships `rav1g.dll` in its package.
 
