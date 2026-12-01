@@ -28,6 +28,13 @@ build script finds the `avcodec-N.dll` (63 for FFmpeg 9) instead of naming the m
 fork uses; gains: HEVC tile-parallel software decoding, HEVC hardening, a d3d11va data-race fix, and
 autodetected d3d12va hwaccels (see "D3D12 video decode probe").
 
+Since bale.91 the pin is patch set `p2` (`9.1.0-bale.dav1d.1.5.5.p2`, tag
+`native-ffmpeg-9.1-dav1d-1.5.5-p2`, Bale `scripts/ffmpeg-native-patches/0002-libavutil-heap-byte-count.patch`):
+libavutil exports `uint64_t av_bale_heap_bytes(void)`, the bytes the `av_malloc` family currently
+holds (one relaxed atomic add/subtract per allocation and free, sized with `_aligned_msize`), for
+Bale's debug memory split. The wrapper doesn't call it; Bale resolves it from `avutil-61.dll`.
+Allocation behaviour is unchanged.
+
 ## Tone map option
 
 `MediaSourceConfig.FFmpegOptions["bale_tonemap"]` accepts decimal strings:

@@ -5,7 +5,7 @@ item when work is proposed, move it when its state changes, and drop "Done" entr
 older than a few releases (the commits and `README.md` keep the details). Every design item is sized
 against the console limits in `AGENTS.md` ("Design against the console's limits").
 
-Last updated: 2026-11-29 (wrapper 2.1.0-bale.90).
+Last updated: 2026-12-01 (wrapper 2.1.0-bale.91).
 
 ## Open: fork work
 
@@ -21,7 +21,6 @@ Last updated: 2026-11-29 (wrapper 2.1.0-bale.90).
 | Audio passthrough plumbing (debug): `bale_audio_out=<id>`, `bale_audio_out_stream=<index>`; audio not exposed to MF; the fork decodes the chosen track on its own feeder thread and writes it with pts to bale_gpu's exclusive WASAPI renderer; flush on seek and stream switch | ABI landed (Bale 9e216fe, `bale_audio_out.h` ABI 1): id 1–65535; write(id, data, bytes, pts_100ns) of whole frames returns 0 = full (retry) or 0xFFFFFFFF = closed (stop and fall back); `bale_audio_out_format(id)` gives the format (TV path: PCM 8 ch 48 kHz, s32 container with 24 valid bits, mask 0x63F, FL FR FC LFE BL BR SL SR, the same order as FFmpeg's 7.1). Build only when the owner asks. |
 | rav1g untested paths | Console runs: HDR passthrough (needs an HDR display), 8-bit NV12 direct output (shared UAV NV12 not yet confirmed on the console). Film grain and 4K60 40 Mbps passed on 2026-11-26 (README, rav1g section). |
 | Retire the dav1d zero-copy route (`bale_zero_copy`, `BaleZeroCopyExports`, the bale_zc_* repack path) | Dormant: needs native p1, which 9.1 dropped, and Bale never sent the key. Bale stopped sending `bale_d3d11_upload=6` and `bale_film_grain_mode=2` and calling `bale_zc_register_d3d12` (Bale d8520c6, 2026-11-27) and may drop its bale_zc_* exports any time (resolved with GetProcAddress, only on that route). Cleanup only: keep mode 3 (bale_grain_*) and the staged upload; console regression of the software routes after. |
-| Next release (bale.91) carries: fork NOTICE at the nupkg root (d0d1747; Bale switches to `$(PkgFFmpegInteropX_UWP_Lib)\NOTICE` at that pin bump), getbale repository paths (a305d36) | No release just for this (Bale's request); goes out with the next real change. |
 
 ## Parked or on hold (owner decisions)
 
@@ -52,6 +51,7 @@ Last updated: 2026-11-29 (wrapper 2.1.0-bale.90).
 | bale.88 | Diagnostics: size and zlib CRC-32 of the first 20 units fed to rav1g after each create or flush (`unit N size= crc32=`), to check whether the bytes after the resume seek match the file. Findings so far: the flush and the reduced prepare are ruled out (same failure with flush=0 and a full prewarm); rav1g decodes the same window cleanly outside Bale |
 | bale.89 | A/B `bale_rav1g_round_size=1` (default 0): rav1g decoder created for the frame size rounded up to 128, as rav1g's console test player does (it decodes the failing window cleanly) |
 | bale.90 | Fix for the bale.86–89 AV1 resume failure (fork bug, found by rav1g from bale.88's CRC lines): a cancelled sample request disabled the GPU stream and the reader dropped units 4–12 after the seek. Now the stream stays enabled through a cancel (only the feeder stops); any unit still lost resyncs (drain + flush + key frame); CORRUPT_FRAME resyncs instead of failing (4th in a row fails). `bale_rav1g_round_size` retired. Console (Bale 423621b, as Bale reported, 2026-11-29): the 600 s resume plays on rav1g, units 0-19 contiguous after the seek, no resync, no fallback; seek to first samples 567 ms |
+| bale.91 | Native FFmpeg 9.1 patch set p2 (`av_bale_heap_bytes`, FFmpeg heap total for Bale's memory split; owner's request 2026-12-01); fork NOTICE at the nupkg root (Bale takes `$(PkgFFmpegInteropX_UWP_Lib)\NOTICE`); getbale repository paths |
 | (bale.60 check) | dav1d D3D11 GPU grain (`bale_film_grain_mode=3`) closed: on the console with Bale 0.1.791 and bale.84, 1080p60 10-bit AV1 grain clips: `mode=gpu-d3d11`, 0 missed frames, Device Portal CPU ≈12–14% steady vs ≈30–53% bursty with dav1d grain; GPU vs CPU grain on the same paused frame RMSE 0.73% (each vs grain off 1.24–1.32%), visually identical |
 | (Bale 0.2.805) | rav1g is the default AV1 decoder in release builds too (owner decision 2026-11-26; Bale commit 382d095 passes `bale_av1_decoder=1`); verified on the console (`AV1 open used rav1g`). No fork change. |
 | bale.82 | Native FFmpeg 9.1 (dav1d 1.5.5, no patches); upstream crash fixes #488/#489; opt-in `bale_d3d12va_probe`. Console regression passed (Bale 0.1.778: rav1g, HEVC 4K HDR/SDR, H.264, VP9, MPEG-2, 5 software routes, seeks, HLS; 0 missed frames). FFmpeg's pools unchanged (HEVC/H.264 20, VP9 12), so the +3 assumption holds |
