@@ -34,6 +34,8 @@ libavutil exports `uint64_t av_bale_heap_bytes(void)`, the bytes the `av_malloc`
 holds (one relaxed atomic add/subtract per allocation and free, sized with `_aligned_msize`), for
 Bale's debug memory split. The wrapper doesn't call it; Bale resolves it from `avutil-61.dll`.
 Allocation behaviour is unchanged.
+Console (Bale fa9cb09, as Bale reported, 2026-12-01): 2.8 MiB of FFmpeg heap during a 1080p
+system-decoder play, 67.6 MiB during a 4K Dolby Vision play through d3d11va.
 
 ## Tone map option
 
